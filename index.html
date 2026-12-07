@@ -237,7 +237,7 @@ h.addEventListener('click',function(){sortBy(tb,hr,h,a,i,ren)});
 }
 document.querySelectorAll('table').forEach(init);window._st=init;
 })();</script><script>window.startApp=function(FULLD){
-function toRaw(FD){return FD.map(function(rows){var out=[];rows.forEach(function(r){var o=[r[0],r[1],r[2],r[3],r[11],r[13],r[14],r[15],r[16],r[17],r[18],r[20],r[21],r[22],r[23]];if(o[11]||o[12]||o[13]||o[14]||o[10]==='SPK Fisik Hilang')out.push(o)});return out})}
+function toRaw(FD){return FD.map(function(rows){var out=[];rows.forEach(function(r){var o=[r[0],r[1],r[2],r[3],r[11],r[13],r[14],r[15],r[16],r[17],r[18],r[20],r[21],r[22],r[23]];out.push(o)});return out})}
 
 var DIV=['Gatsu','Flamboyan','Gagak Hitam'],MN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],FULL=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 var CATS=['Unit belum keluar showroom / belum diserahkan','Foto serah terima bukan pemesan','TT sementara / SPK kecil tidak dikembalikan','Transfer tanpa KTP penyetor (BRI Link dkk.)','Transfer / SP Transfer bermasalah (di SPK)','Transfer / SP Transfer bermasalah (di TT)','SPK fisik hilang','Tanda tangan BAST tidak sesuai KTP','Tanda tangan SPK tidak sesuai KTP / tidak sama','Foto serah terima tidak standar','Tanda tangan BAST kurang sesuai KTP','Pengambilan unit dengan surat kuasa','BAST belum ditandatangani / dicap lengkap','Dokumen pendukung tidak jelas / salah tulis','Pelunasan / DP belum selesai','SP Opsen / foto pemesan tidak sesuai prosedur','Isian harga / diskon / tipe di SPK perlu dikoreksi','Kelengkapan data SPK (coretan, stempel, KTP STNK)'];
@@ -261,11 +261,11 @@ function catT(t){var l=t.toLowerCase();
 if(/tidak kembali|tidak dikembalikan|belum dikembalikan|belum kembali|hilang/.test(l))return CATS[2];if(/transfer/.test(l))return CATS[5];return UN}
 function infoS(t){return /^(proses komisi pihak ketiga|showroom |customer |nama pemakai pakai pt)/.test(t.trim().toLowerCase())}
 function infoB(t){var l=t.trim().toLowerCase();return /^(showroom |surat jalan ekspedisi|surat kuasa pengambilan unit terlampir$)/.test(l)||(l.indexOf('delivery')>-1&&l.indexOf('tgl')>-1&&l.indexOf('belum')<0)||(l.indexOf('kedua kali')>-1&&l.indexOf('sesuai')>-1&&l.indexOf('ktp')>-1)}
-function analyse(){var out={belum:[[],[],[]],clear:[[],[],[]]};
+function analyse(){var out={belum:[[],[],[]],clear:[[],[],[]],tn:[[],[],[]]};
 RAW.forEach(function(rows,di){rows.forEach(function(r){
 var ks=r[11],kb=r[12],kt=r[13],kx=r[14],hil=r[10]==='SPK Fisik Hilang';
 if(ks&&infoS(ks))ks='';if(kb&&infoB(kb))kb='';
-if(!(ks||kb||kt||kx||hil))return;
+if(!(ks||kb||kt||kx||hil)){if(!(r[8]==='Fisik Faktur Arsip'&&r[9]==='BAST Asli'&&r[10]==='SPK Fisik Ada'))out.tn[di].push({di:di,t:r[0],m:parseInt(r[0].slice(3,5),10),y:parseInt(r[0].slice(6,10),10),fk:r[1],n:r[2],mb:r[3],tot:r[4],cb:r[5],s:r[6],v:r[7],sf:r[8],sb:r[9],ss:r[10],c:[null,null,null,null,null,null,null,null,null,null],st:'Belum Clear',tn:1});return}
 var c=[null,null,null,null,null,null,null,null,null,null];
 if(ks){c[0]=catS(ks);c[1]=ks}
 if(hil){c[0]='SPK fisik hilang';c[1]=(ks?ks+' | ':'')+'SPK fisik hilang (status kolom SPK)'}
@@ -295,7 +295,7 @@ var TABN={rekap:'Rekap Temuan',rincian:'Rincian Temuan',data:'Seluruh Transaksi'
 var TIP={rekap:'Ringkasan jumlah temuan per kategori dan per cabang.',
 rincian:'Seluruh transaksi bermasalah, yaitu yang memiliki catatan temuan.',
 data:'Seluruh transaksi, baik yang dokumennya sudah lengkap maupun belum. Lengkap berarti Faktur = Fisik Faktur Arsip, BAST = BAST Asli, dan SPK = SPK Fisik Ada.',
-belum:'Transaksi bermasalah yang dokumennya belum lengkap (Faktur, BAST, SPK belum seluruhnya “Fisik Faktur Arsip”, “BAST Asli”, “SPK Fisik Ada”).',
+belum:'Seluruh transaksi yang dokumennya belum lengkap, dengan maupun tanpa catatan temuan (Faktur, BAST, SPK belum seluruhnya “Fisik Faktur Arsip”, “BAST Asli”, “SPK Fisik Ada”).',
 clear:'Transaksi bermasalah yang dokumen fisiknya sudah lengkap (Faktur = Fisik Faktur Arsip, BAST = BAST Asli, SPK = SPK Fisik Ada).'};
 function dtf(){return {y:'',m:'',jenis:'',st:'',q:[],qr:'',n:[],nr:''}}
 function toks(v){return v.toLowerCase().split(/\s+/).filter(Boolean)}
@@ -306,7 +306,7 @@ KEYS.forEach(function(k){TF[k]=dtf()});
 function hay(f){return [DIV[f.di],f.t,f.fk,f.n,f.mb,f.cb,f.s,f.v,f.sf,f.sb,f.ss,N(f.tot),f.tot].join(' ').toLowerCase()}
 function prep(){RAW=toRaw(FULLD);A=analyse();var FM={};
 A.semua.forEach(function(a,di){a.forEach(function(f){FM[di+'|'+f.fk]=f;f.k=[f.c[0],f.c[2],f.c[4],f.c[7]].filter(Boolean);f.h=hay(f);f.hn=f.c.join(' ').toLowerCase()})});
-['belum','clear','semua'].forEach(function(t){L[t]=[].concat(A[t][0],A[t][1],A[t][2]).sort(cmp)});
+A.tn.forEach(function(a){a.forEach(function(f){f.k=['Tanpa catatan (dokumen kurang)'];f.h=hay(f);f.hn=''})}); ['belum','clear','semua','tn'].forEach(function(t){L[t]=[].concat(A[t][0],A[t][1],A[t][2]).sort(cmp)}); L.belumAll=L.belum.concat(L.tn).sort(cmp);
 GA=[];FULLD.forEach(function(rows,di){rows.forEach(function(r){var f=FM[di+'|'+r[1]]||null;
 GA.push({di:di,r:r,t:r[0],fk:r[1],m:+r[0].slice(3,5),y:+r[0].slice(6,10),ok:r[16]==='Fisik Faktur Arsip'&&r[17]==='BAST Asli'&&r[18]==='SPK Fisik Ada',f:f,k:f?f.k:null,h:(DIV[di]+' '+r.slice(0,20).join(' ')+' '+N(r[11])).toLowerCase(),hn:(r.slice(20,24).join(' ')+(f?' '+f.c.join(' '):'')).toLowerCase()})})});
 GA.sort(cmp)}
@@ -315,7 +315,7 @@ if(t.jenis&&(!o.k||o.k.indexOf(t.jenis)<0))return false;
 for(var i=0;i<t.q.length;i++)if(o.h.indexOf(t.q[i])<0)return false;
 for(var j=0;j<t.n.length;j++)if(o.hn.indexOf(t.n[j])<0)return false;return true}
 function listFor(k){if(k==='data'){var st=TF.data.st;return GA.filter(function(g){return pass('data',g)&&(!st||(st==='lengkap'?g.ok:!g.ok))})}
-return L[k==='rincian'?'semua':k].filter(function(f){return pass(k,f)})}
+return L[k==='rincian'?'semua':(k==='belum'?'belumAll':k)].filter(function(f){return pass(k,f)})}
 function RL(type){var o=[[],[],[]];L[type].forEach(function(f){if(pass('rekap',f))o[f.di].push(f)});return o}
 
 /* ---------- ringkasan ---------- */
@@ -355,6 +355,7 @@ h+='<tr data-cat="'+E(c)+'"><td class="n">'+n+'</td><td>'+E(c)+'</td>'+cols.map(
 function tot(lb,v){return '<tr class="tot"><td></td><td>'+lb+'</td>'+cols.map(function(i){return '<td class="n">'+(v[i]?N(v[i]):'')+'</td>'}).join('')+'<td class="n">'+N(v[0]+v[1]+v[2])+'</td></tr>'}
 function sm(fn){return LL.map(function(a){return a.reduce(function(s,f){return s+(fn(f)||0)},0)})}
 h+=tot('Total temuan',tt)+tot('Jumlah transaksi bermasalah',LL.map(function(a){return a.length}))+tot('Total nilai transaksi (Rp)',sm(function(f){return f.tot}))+tot('Nilai TT / SPK kecil di keterangan (Rp, dari teks)',sm(function(f){return f.c[6]}))+tot('Nilai transfer tanpa KTP di keterangan (Rp, dari teks)',sm(function(f){return f.c[9]}));
+if(k==='belum'){var TQ=[[],[],[]];L.tn.forEach(function(f){if(pass('rekap',f))TQ[f.di].push(f)});h+=tot('Belum lengkap tanpa catatan (transaksi)',TQ.map(function(a){return a.length}))+tot('Total belum clear (dengan + tanpa catatan)',LL.map(function(a,i){return a.length+TQ[i].length}))}
 return h+'</table></div><div class="dtl"></div>'}
 function drawRekap(){var box=document.getElementById('box-rekap');box.innerHTML=['belum','clear'].map(function(t){return '<h3 class="sh3">'+TABN[t]+'</h3>'+rekap(t)}).join('');
 box.querySelectorAll('table').forEach(window._st);sumline('rekap')}
@@ -386,7 +387,7 @@ sec.querySelectorAll('input.qs').forEach(function(q){if(document.activeElement==
 sec.querySelector('.rs').hidden=!(t.y||t.m||t.jenis||t.st||t.q.length||t.n.length)}
 function fillOpts(){var ys={},ms={},seen={};FULLD.forEach(function(a){a.forEach(function(r){ys[r[0].slice(6,10)]=1;ms[+r[0].slice(3,5)]=1})});
 var yl=Object.keys(ys).sort(),ml=Object.keys(ms).map(Number).sort(function(a,b){return a-b});
-L.semua.forEach(function(f){f.k.forEach(function(c){seen[c]=1})});var jl=CATS.filter(function(c){return seen[c]});Object.keys(seen).forEach(function(c){if(jl.indexOf(c)<0)jl.push(c)});
+L.semua.forEach(function(f){f.k.forEach(function(c){seen[c]=1})});var jl=CATS.filter(function(c){return seen[c]});Object.keys(seen).forEach(function(c){if(jl.indexOf(c)<0)jl.push(c)}); if(L.tn.length)jl.push('Tanpa catatan (dokumen kurang)');
 KEYS.forEach(function(k){setOpts(k,'y','Semua Tahun',yl.map(function(y){return [y,y]}));setOpts(k,'m','Semua Bulan',ml.map(function(m){return [m,FULL[m-1]]}));
 setOpts(k,'jenis','Semua Jenis Temuan',jl.map(function(c){return [c,c]}));syncCtl(k)})}
 function redraw(k){if(k==='rekap')drawRekap();else drawTab(k);dirty[k]=false;syncCtl(k)}
@@ -397,7 +398,7 @@ qt[key]=setTimeout(function(){var v=q.value.trim();if(s==='n'){TF[k].nr=v;TF[k].
 
 /* ---------- tab utama ---------- */
 function inCab(o){return ui.cab===''||+ui.cab===o.di}
-function tabCounts(){var c={rekap:'ringkasan per kategori',rincian:N(L.semua.filter(inCab).length)+' transaksi',data:N(GA.filter(inCab).length)+' transaksi',belum:N(L.belum.filter(inCab).length)+' transaksi',clear:N(L.clear.filter(inCab).length)+' transaksi'};
+function tabCounts(){var c={rekap:'ringkasan per kategori',rincian:N(L.semua.filter(inCab).length)+' transaksi',data:N(GA.filter(inCab).length)+' transaksi',belum:N(L.belumAll.filter(inCab).length)+' transaksi',clear:N(L.clear.filter(inCab).length)+' transaksi'};
 KEYS.forEach(function(k){var el=app.querySelector('[data-c="'+k+'"]');if(el)el.textContent=c[k]});
 var pc=[GA.length,FULLD[0].length,FULLD[1].length,FULLD[2].length];app.querySelectorAll('[data-pc]').forEach(function(el){el.textContent=N(pc[+el.dataset.pc])+' transaksi'})}
 function apply(){app.querySelectorAll('section[data-top]').forEach(function(s){s.hidden=s.dataset.top!==ui.top});
