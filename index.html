@@ -281,8 +281,14 @@ if(c!==''||r.length){r.push(c);R.push(r)}return R}
 function num(x){var s=String(x||'').replace(/[^\d.,-]/g,'');if(/^-?\d+\.\d{1,2}$/.test(s))return parseFloat(s);return parseInt(s.replace(/[.,]/g,''),10)||0}
 function dt(x){x=String(x||'').trim();var m=x.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return ('0'+m[1]).slice(-2)+'/'+('0'+m[2]).slice(-2)+'/'+m[3];m=x.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+'/'+m[2]+'/'+m[1]:''}
 
-function parseFull(t){var R=csv(t),out=[];for(var i=1;i<R.length;i++){var r=R[i],d=dt(r[1]);if(!d)continue;function q(j){return String(r[j]==null?'':r[j]).trim()}
-out.push([d,q(2),q(3),q(4),q(5),q(6),q(7),num(r[8]),num(r[9]),num(r[10]),num(r[11]),num(r[12]),q(13),q(14),q(15),q(16),q(17),q(18),q(19),q(20),q(21),q(22),q(23),q(24)])}return out}
+var HDR=[['tanggal'],['fakturno'],['nama'],['namabrg'],['warna'],['nochassis'],['noengine'],['dpp'],['ppn'],['surat2'],['dppppn'],['total'],['pph22'],['carapembelian'],['sales','namasalesman','salesman'],['supervisor'],['faktur'],['bast'],['spk'],['komisi'],['keteranganspk'],['keteranganbast'],['keterangantt'],['kettransfertidakadaktp','keterangantransfertidakadaktp']],
+HNUM={7:1,8:1,9:1,10:1,11:1};
+function hk(x){return String(x==null?'':x).toLowerCase().replace(/[^a-z0-9]/g,'')}
+function hmap(row,sh){var ix=[],miss=[];HDR.forEach(function(al,j){var f=-1;for(var c=0;c<row.length&&f<0;c++)if(al.indexOf(hk(row[c]))>-1)f=c;if(f<0)miss.push(al[0]);ix.push(f)});
+if(miss.length)throw new Error('Judul kolom tidak ditemukan di sheet '+sh+': '+miss.join(', '));return ix}
+function parseFull(t,sh){var R=csv(t),out=[];if(!R.length)return out;var ix=hmap(R[0],sh||'');
+for(var i=1;i<R.length;i++){var r=R[i],d=dt(r[ix[0]]);if(!d)continue;
+out.push(ix.map(function(c,j){if(j===0)return d;var v=r[c];return HNUM[j]?num(v):String(v==null?'':v).trim()}))}return out}
 
 function dk(o){return (+o.t.slice(6,10))*10000+(+o.t.slice(3,5))*100+parseInt(o.t.slice(0,2),10)}
 function cmp(a,b){return dk(a)-dk(b)||(a.fk<b.fk?-1:a.fk>b.fk?1:0)}
@@ -575,7 +581,7 @@ function reload(){prep();tabCounts();fillOpts();KEYS.forEach(function(k){dirty[k
 function refresh(){if(typeof fetch!=='function'){setSt('err','Browser tidak mendukung fetch');return}
 var mm=SRC.match(/\/d\/([\w-]+)/),id=mm?mm[1]:SRC;setSt('load');
 Promise.all(DIV.map(function(n){var u='https://docs.google.com/spreadsheets/d/'+id+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent(n);
-return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status+' ('+n+')');return r.text()}).then(parseFull)}))
+return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status+' ('+n+')');return r.text()}).then(function(t){return parseFull(t,n)})}))
 .then(function(res){var same=JSON.stringify(res)===JSON.stringify(FULLD);FULLD=res;if(!same)reload();setSt('ok',new Date())})
 .catch(function(e){setSt('err',e.message)})}
 function live(){clearInterval(tm);tm=null;if(isLive){refresh();tm=setInterval(refresh,120000)}else status()}
